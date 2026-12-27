@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اطلب الآن — كافيه زيدوها هيل</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e0b09;
+      --card: #1a130e;
+      --elev: #231912;
+      --gold: #d4a259;
+      --cardamom: #3e7f63;
+      --text: #f5ede2;
+      --muted: #b8aa99;
+      --danger: #c94a3b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 96px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #231810, #1a130e);
+      border: 1px solid rgba(212,162,89,.35);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    h1, h2, h3 { font-family: 'Amiri', serif; color: var(--gold); margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: .92rem; margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(212,162,89,.2);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price-badge {
+      background: rgba(212,162,89,.16);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--elev);
+      border: 1px solid rgba(212,162,89,.22);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--cardamom); border-color: var(--cardamom); color: #fff; font-weight: 700; }
+    .chip.gold.active { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+    button {
+      font-family: 'Cairo', sans-serif;
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+    }
+    button.full { width: 100%; margin-top: 10px; }
+    button.secondary { background: var(--cardamom); color: #fff; }
+    input, select {
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+      background: var(--elev);
+      color: var(--text);
+      border: 1px solid rgba(212,162,89,.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: .95rem;
+    }
+    .status {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(62,127,99,.22);
+      border: 1px solid var(--cardamom);
+      text-align: center;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+    .error { background: rgba(201,74,59,.2); border-color: var(--danger); }
+    footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #140f0c;
+      border-top: 1px solid rgba(212,162,89,.35);
+      text-align: center;
+      padding: 10px 12px;
+      font-size: .88rem;
+    }
+    .wa-btn {
+      display: inline-block;
+      background: var(--cardamom);
+      color: #fff;
+      text-decoration: none;
+      padding: 3px 10px;
+      border-radius: 8px;
+      margin-right: 8px;
+      font-weight: 700;
+      font-size: .82rem;
+    }
+    .cart-item { border-bottom: 1px dashed rgba(212,162,89,.2); padding: 8px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="heroTitle">زيدوها هيل</h1>
+      <p class="muted" id="heroSub">قهوة فاخرة على أصولها — اطلب مباشرة من هاتفك</p>
+    </header>
+
+    <div id="offlineBox" class="card error hidden" style="text-align:center;">
+      تعذّر الاتصال بقاعدة البيانات حالياً. تأكد من الإنترنت وحاول إعادة تحميل الصفحة.
+    </div>
+
+    <section>
+      <h2>القائمة المتوفرة</h2>
+      <div id="menuList" class="card"><p class="muted">جاري تحميل القائمة...</p></div>
+    </section>
+
+    <section class="card" id="cartSection">
+      <h2>سلة الطلب</h2>
+      <div id="cartItems"><p class="muted">السلة فارغة — أضف مشروبك المفضّل من القائمة.</p></div>
+
+      <div id="addonsWrap" class="hidden" style="margin-top:10px;">
+        <strong>إضافات اختيارية</strong>
+        <div id="addonsList" class="chips"></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <input id="custName" placeholder="الاسم الكامل">
+        <input id="custPhone" type="tel" placeholder="رقم الهاتف (09XXXXXXXX)">
+        <div class="row" style="margin-top:6px;">
+          <input id="couponCode" placeholder="كود كوبون خصم (مثل WELCOME10)" style="margin-top:0;">
+          <button type="button" class="secondary" onclick="applyCoupon()">تطبيق</button>
+        </div>
+        <input id="giftPhone" type="tel" placeholder="رقم هاتف لإهداء فنجان (اختياري)">
+
+        <div style="margin-top:10px;">
+          <strong>وقت الاستلام:</strong>
+          <div class="chips" id="pickupChips">
+            <span class="chip gold active" onclick="setPickup('فوراً', this)">فوراً</span>
+            <span class="chip gold" onclick="setPickup('داخل الكافيه', this)">داخل الكافيه</span>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <strong>طريقة الدفع:</strong>
+          <div class="chips" id="payChips">
+            <span class="chip active" onclick="setPay('نقدي عند الاستلام', this)">نقدي عند الاستلام</span>
+            <span class="chip" onclick="setPay('شام كاش', this)">شام كاش</span>
+          </div>
+        </div>
+
+        <div id="shamCashBox" class="card hidden" style="margin-top:10px;text-align:center;">
+          <strong style="color:var(--gold)">تحويل شام كاش</strong>
+          <div id="scName"></div>
+          <div id="scNumber" style="font-weight:700;font-size:1.1rem;margin-top:4px;"></div>
+        </div>
+
+        <div style="margin-top:12px;font-size:1.05rem;">
+          <div class="row"><span>المجموع الفرعي:</span><strong id="subTxt">0 ل.س</strong></div>
+          <div class="row"><span>الخصم:</span><strong id="discTxt">0 ل.س</strong></div>
+          <div class="row" style="color:var(--gold);font-size:1.18rem;margin-top:4px;">
+            <span>الإجمالي:</span><strong id="totalTxt">0 ل.س</strong>
+          </div>
+        </div>
+
+        <button class="full" id="submitBtn" onclick="submitOrder()">إرسال الطلب الآن</button>
+        <div id="orderMsg" class="status hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    تصميم: الممرض يحيى نشاب | 0938666608
+    <a class="wa-btn" href="https://wa.me/963938666608" target="_blank">واتساب</a>
+  </footer>
+
+  <script>
+    const DB = "https://zidoha-hail-default-rtdb.firebaseio.com/zidoha_hail";
+    let settings = { heroTitle: "زيدوها هيل", heroSubtitle: "قهوة فاخرة على أصولها", currency: "ل.س", shamCashName: "", shamCashNumber: "" };
+    let menu = [], addons = [], coupons = [];
+    let cart = [], selectedAddons = new Set();
+    let appliedCoupon = null, pickupTime = "فوراً", paymentMethod = "نقدي عند الاستلام";
+    const itemChoices = {};
+
+    function toArray(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.filter(Boolean).map((v, i) => ({ id: String(i), ...v }));
+      return Object.entries(raw).filter(([, v]) => v && typeof v === "object").map(([k, v]) => ({ id: k, ...v }));
+    }
+
+    async function loadAll() {
+      try {
+        const [sRes, mRes, aRes, cRes] = await Promise.all([
+          fetch(`${DB}/settings.json`).then(r => r.json()),
+          fetch(`${DB}/menu.json`).then(r => r.json()),
+          fetch(`${DB}/addons.json`).then(r => r.json()),
+          fetch(`${DB}/coupons.json`).then(r => r.json()),
+        ]);
+        if (sRes) settings = { ...settings, ...sRes };
+        document.getElementById("heroTitle").textContent = settings.heroTitle || "زيدوها هيل";
+        document.getElementById("heroSub").textContent = settings.heroSubtitle || "";
+        document.getElementById("scName").textContent = settings.shamCashName || "";
+        document.getElementById("scNumber").textContent = settings.shamCashNumber || "";
+
+        menu = toArray(mRes).filter(m => m.inStock !== false);
+        addons = toArray(aRes).filter(a => a.active !== false);
+        coupons = toArray(cRes).filter(c => c.active !== false).map(c => ({ ...c, code: String(c.code || c.id).toUpperCase() }));
+
+        renderMenu();
+        renderAddons();
+        renderCart();
+      } catch (e) {
+        document.getElementById("offlineBox").classList.remove("hidden");
+      }
+    }
+
+    function renderMenu() {
+      const box = document.getElementById("menuList");
+      if (!menu.length) {
+        box.innerHTML = `<p class="muted" style="text-align:center;">لا توجد أصناف متوفرة حالياً.</p>`;
+        return;
+      }
+      box.innerHTML = "";
+      menu.forEach(item => {
+        if (!itemChoices[item.id]) {
+          itemChoices[item.id] = {
+            creamer: "بدون مبيض",
+            sugar: "وسط",
+            variant: (Array.isArray(item.variants) && item.variants.length) ? item.variants[0] : "",
+          };
+        }
+        const ch = itemChoices[item.id];
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.marginBottom = "10px";
+        const variantsHtml = (Array.isArray(item.variants) && item.variants.length)
+          ? `<div class="chips">${item.variants.map(v => `<span class="chip ${ch.variant===v?'active':''}" onclick="pick('${item.id}','variant','${v}')">${v}</span>`).join("")}</div>`
+          : "";
+        card.innerHTML = `
+          <div class="row"><h3>${item.name}</h3><span class="price-badge">${Number(item.price||0)} ${settings.currency}</span></div>
+          ${item.description ? `<p class="muted">${item.description}</p>` : ""}
+          <div class="chips">
+            ${["مبيض","بدون مبيض"].map(o => `<span class="chip ${ch.creamer===o?'active':''}" onclick="pick('${item.id}','creamer','${o}')">${o}</span>`).join("")}
+          </div>
+          <div class="chips">
+            ${["وسط","حلوة","سادة"].map(o => `<span class="chip gold ${ch.sugar===o?'active':''}" onclick="pick('${item.id}','sugar','${o}')">${o}</span>`).join("")}
+          </div>
+          ${variantsHtml}
+          <button class="full" onclick="addToCart('${item.id}')">إضافة إلى السلة</button>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    window.pick = function(id, field, val) {
+      itemChoices[id][field] = val;
+      renderMenu();
+    };
+
+    window.addToCart = function(id) {
+      const item = menu.find(m => m.id === id);
+      if (!item) return;
+      const ch = itemChoices[id];
+      const existing = cart.find(c => c.itemId === id && c.creamer === ch.creamer && c.sugar === ch.sugar && c.variant === ch.variant);
+      if (existing) existing.quantity++;
+      else cart.push({ itemId: id, name: item.name, unitPrice: Number(item.price || 0), quantity: 1, creamer: ch.creamer, sugar: ch.sugar, variant: ch.variant });
+      renderCart();
+    };
+
+    function renderAddons() {
+      const wrap = document.getElementById("addonsWrap");
+      const list = document.getElementById("addonsList");
+      if (!addons.length) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      list.innerHTML = addons.map(a => `<span class="chip ${selectedAddons.has(a.id)?'active':''}" onclick="toggleAddon('${a.id}')">${a.name} (+${Number(a.price||0)})</span>`).join("");
+    }
+
+    window.toggleAddon = function(id) {
+      if (selectedAddons.has(id)) selectedAddons.delete(id); else selectedAddons.add(id);
+      renderAddons(); renderCart();
+    };
+
+    window.setPickup = function(val, el) {
+      pickupTime = val;
+      document.querySelectorAll("#pickupChips .chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+    };
+
+    window.setPay = function(val, el) {
+      paymentMethod = val;
+      document.querySelectorAll("#payChips .chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("shamCashBox").classList.toggle("hidden", val !== "شام كاش");
+    };
+
+    window.applyCoupon = function() {
+      const code = document.getElementById("couponCode").value.trim().toUpperCase();
+      appliedCoupon = coupons.find(c => c.code === code) || null;
+      if (!appliedCoupon) alert("كود الكوبون غير صالح");
+      renderCart();
+    };
+
+    function calcTotals() {
+      const itemsSum = cart.reduce((s, c) => s + c.unitPrice * c.quantity, 0);
+      const addonsSum = addons.filter(a => selectedAddons.has(a.id)).reduce((s, a) => s + Number(a.price || 0), 0);
+      const sub = itemsSum + addonsSum;
+      let disc = 0;
+      if (appliedCoupon) {
+        if (Number(appliedCoupon.discountPercent || 0) > 0) disc = sub * (Number(appliedCoupon.discountPercent) / 100);
+        else disc = Math.min(sub, Number(appliedCoupon.flatDiscount || 0));
+      }
+      return { sub, disc, total: Math.max(0, sub - disc) };
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<p class="muted">السلة فارغة — أضف مشروبك المفضّل من القائمة.</p>`;
+      } else {
+        box.innerHTML = cart.map((c, idx) => `
+          <div class="cart-item row">
+            <div><strong>${c.quantity}x ${c.name}</strong><div class="muted">${c.creamer} • ${c.sugar}${c.variant?' • '+c.variant:''}</div></div>
+            <div><button type="button" onclick="chgQty(${idx},-1)">-</button> <button type="button" onclick="chgQty(${idx},1)">+</button></div>
+          </div>
+        `).join("");
+      }
+      const { sub, disc, total } = calcTotals();
+      document.getElementById("subTxt").textContent = `${Math.round(sub)} ${settings.currency}`;
+      document.getElementById("discTxt").textContent = `${Math.round(disc)} ${settings.currency}`;
+      document.getElementById("totalTxt").textContent = `${Math.round(total)} ${settings.currency}`;
+    }
+
+    window.chgQty = function(idx, d) {
+      cart[idx].quantity += d;
+      if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+      renderCart();
+    };
+
+    window.submitOrder = async function() {
+      const msg = document.getElementById("orderMsg");
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      if (!cart.length) { alert("السلة فارغة"); return; }
+      if (name.length < 2 || phone.length < 8) { alert("يرجى إدخال الاسم ورقم الهاتف"); return; }
+      const { sub, disc, total } = calcTotals();
+      const orderId = `ORD_${Date.now()}`;
+      const orderData = {
+        id: orderId,
+        customerName: name,
+        customerPhone: phone,
+        items: cart,
+        addons: addons.filter(a => selectedAddons.has(a.id)).map(a => ({ id: a.id, name: a.name, price: Number(a.price || 0) })),
+        subtotal: sub,
+        discount: disc,
+        total,
+        couponCode: appliedCoupon ? appliedCoupon.code : null,
+        giftPhone: document.getElementById("giftPhone").value.trim() || null,
+        pickupTime,
+        paymentMethod,
+        status: "جديد",
+        loyaltyCounted: false,
+        useFreeLoyaltyCup: false,
+        createdAt: Date.now(),
+      };
+      document.getElementById("submitBtn").disabled = true;
+      try {
+        const res = await fetch(`${DB}/orders/${orderId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(orderData),
+        });
+        if (!res.ok) throw new Error("فشل الإرسال");
+        cart = []; selectedAddons.clear(); appliedCoupon = null;
+        renderCart(); renderAddons();
+        msg.classList.remove("hidden", "error");
+        msg.textContent = `تم إرسال طلبك بنجاح! رقم الطلب: ${orderId}`;
+      } catch (e) {
+        msg.classList.remove("hidden");
+        msg.classList.add("error");
+        msg.textContent = "تعذّر إرسال الطلب. حاول مرة أخرى.";
+      } finally {
+        document.getElementById("submitBtn").disabled = false;
+      }
+    };
+
+    loadAll();
+  </script>
+</body>
+</html>
