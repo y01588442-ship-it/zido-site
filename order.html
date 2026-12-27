@@ -3,7 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>اطلب الآن — كافيه زيدوها هيل</title>
+  <title>كافيه زيدوها هيل | اطلب القهوة والمشروبات والأراكيل أونلاين</title>
+  <meta name="description" content="اطلب مباشرة من كافيه زيدوها هيل — قهوة عربية فاخرة بالهيل، مشروبات باردة، مأكولات، وأراكيل. استلام سريع داخل الكافيه أو طلب مباشر من هاتفك.">
+  <meta name="keywords" content="زيدوها هيل, كافيه زيدوها هيل, قهوة بالهيل, طلب قهوة, أراكيل, منيو زيدوها هيل, coffee ziduha hil">
+  <link rel="canonical" href="https://y01588442-ship-it.github.io/zido-site/order.html">
+  <meta property="og:title" content="كافيه زيدوها هيل — اطلب مباشرة">
+  <meta property="og:description" content="تصفّح منيو كافيه زيدوها هيل واطلب قهوتك ومشروباتك فوراً من هاتفك.">
+  <meta property="og:url" content="https://y01588442-ship-it.github.io/zido-site/order.html">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CafeOrCoffeeShop",
+    "name": "كافيه زيدوها هيل",
+    "url": "https://y01588442-ship-it.github.io/zido-site/order.html",
+    "telephone": "+963947138501",
+    "hasMap": "https://goo.gl/maps/Y12MsjpG5s9vZyFe9?g_st=aw",
+    "sameAs": [
+      "https://www.instagram.com/coffee_ziduha_hil?dmpr=MnRhdXd0dmxkZWYy"
+    ]
+  }
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -125,6 +145,18 @@
     <header>
       <h1 id="heroTitle">زيدوها هيل</h1>
       <p class="muted" id="heroSub">قهوة فاخرة على أصولها — اطلب مباشرة من هاتفك</p>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a href="https://www.instagram.com/coffee_ziduha_hil?dmpr=MnRhdXd0dmxkZWYy" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(212,162,89,.15);border:1px solid rgba(212,162,89,.55);color:#d4a259;text-decoration:none;font-size:.86rem;font-weight:700;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+          تابعنا على الانستغرام
+        </a>
+        <a href="https://goo.gl/maps/Y12MsjpG5s9vZyFe9?g_st=aw" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;background:rgba(62,127,99,.25);border:1px solid #3e7f63;color:#fff;text-decoration:none;font-size:.86rem;font-weight:700;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3e7f63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          موقع الكافيه
+        </a>
+      </div>
     </header>
 
     <div id="offlineBox" class="card error hidden" style="text-align:center;">
@@ -232,7 +264,7 @@
 
         menu = toArray(mRes).filter(m => m.inStock !== false);
         addons = toArray(aRes).filter(a => a.active !== false);
-        coupons = toArray(cRes).filter(c => c.active !== false).map(c => ({ ...c, code: String(c.code || c.id).toUpperCase() }));
+        coupons = toArray(cRes).filter(c => c.active !== false && c.used !== true).map(c => ({ ...c, code: String(c.code || c.id).toUpperCase() }));
 
         renderMenu();
         renderAddons();
@@ -392,6 +424,22 @@
       };
       document.getElementById("submitBtn").disabled = true;
       try {
+        if (appliedCoupon && appliedCoupon.singleUse) {
+          const liveC = await fetch(`${DB}/coupons/${appliedCoupon.code}.json`).then(r => r.json());
+          if (!liveC || liveC.active === false || liveC.used === true) {
+            appliedCoupon = null;
+            updateTotals();
+            msg.textContent = "عذراً، هذا الكوبون مُستخدم مسبقاً أو غير صالح.";
+            msg.className = "status error";
+            btn.disabled = false;
+            return;
+          }
+          await fetch(`${DB}/coupons/${appliedCoupon.code}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ used: true, active: false, usedBy: phone, usedAt: Date.now() }),
+          });
+        }
         const res = await fetch(`${DB}/orders/${orderId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
