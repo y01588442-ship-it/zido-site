@@ -191,13 +191,14 @@
   </div>
 
   <footer>
-    تصميم: الممرض يحيى نشاب | 0938666608
-    <a class="wa-btn" href="https://wa.me/963938666608" target="_blank">واتساب</a>
+    كافيه زيدوها هيل |
+    <a id="cafePhoneLink" href="tel:0947138501" style="color:var(--gold);text-decoration:none;font-weight:700;">0947138501</a>
+    <a class="wa-btn" id="cafeCallBtn" href="tel:0947138501">للتواصل</a>
   </footer>
 
   <script>
     const DB = "https://zidoha-hail-default-rtdb.firebaseio.com/zidoha_hail";
-    let settings = { heroTitle: "زيدوها هيل", heroSubtitle: "قهوة فاخرة على أصولها", currency: "ل.س", shamCashName: "", shamCashNumber: "" };
+    let settings = { heroTitle: "زيدوها هيل", heroSubtitle: "قهوة فاخرة على أصولها", currency: "ل.س", shamCashName: "", shamCashNumber: "", cafePhone: "0947138501" };
     let menu = [], addons = [], coupons = [];
     let cart = [], selectedAddons = new Set();
     let appliedCoupon = null, pickupTime = "فوراً", paymentMethod = "نقدي عند الاستلام";
@@ -222,6 +223,12 @@
         document.getElementById("heroSub").textContent = settings.heroSubtitle || "";
         document.getElementById("scName").textContent = settings.shamCashName || "";
         document.getElementById("scNumber").textContent = settings.shamCashNumber || "";
+        const phone = (settings.cafePhone || "0947138501").trim();
+        const telHref = "tel:" + phone.replace(/[^0-9+]/g, "");
+        const phoneLink = document.getElementById("cafePhoneLink");
+        const callBtn = document.getElementById("cafeCallBtn");
+        if (phoneLink) { phoneLink.textContent = phone; phoneLink.href = telHref; }
+        if (callBtn) { callBtn.href = telHref; }
 
         menu = toArray(mRes).filter(m => m.inStock !== false);
         addons = toArray(aRes).filter(a => a.active !== false);
